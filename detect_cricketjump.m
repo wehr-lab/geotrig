@@ -28,8 +28,8 @@ region=1:length(cricket_spd); %you could make it shorter for param tuning
 
 %clean jumps that are just cricket drops, or DLC glitches (p too high)
 for f=cricket_jump_raw'
-    cricketdrop = metadata{contains(metadata.filename, filename{f}), 'cricketdrop'};
-    captureframe = metadata{contains(metadata.filename, filename{f}), 'captureframe'};
+    cricketdrop = metadata{contains(metadata.filename, string(filename(f))), 'cricketdrop'};
+    captureframe = metadata{contains(metadata.filename, string(filename(f))), 'captureframe'};
     if localframe(f)>cricketdrop+100 & localframe(f)<captureframe         %keep frames after cricket drop (+100 for travel) and before capture
         if p_raw(find(f==cricket_jump_raw))<p_flicker_thresh
             cricket_jump_event_frames=[cricket_jump_event_frames; f];

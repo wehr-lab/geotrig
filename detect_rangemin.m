@@ -24,8 +24,8 @@ region=1:length(range); %you could make it shorter for param tuning
 [pks_raw,rangemin_raw,w_raw,p_raw]  = findpeaks(-range(region), 'MinPeakProminence',MinPeakProminence, 'MinPeakDistance',MinPeakDistance, 'MinPeakHeight',MinPeakHeight, 'Threshold',Threshold, 'MinPeakWidth', MinPeakWidth);
 %clean jumps that are just cricket drops, or flickers (p too high)
 for f=rangemin_raw'
-    cricketdrop = metadata{contains(metadata.filename, filename{f}), 'cricketdrop'};
-    captureframe = metadata{contains(metadata.filename, filename{f}), 'captureframe'};
+    cricketdrop = metadata{contains(metadata.filename, string(filename(f))), 'cricketdrop'};
+    captureframe = metadata{contains(metadata.filename, string(filename(f))), 'captureframe'};
     if localframe(f)>cricketdrop+200 & localframe(f)<captureframe         %keep frames after cricket drop (+100 for travel) and before capture
             rangemin_event_frames=[rangemin_event_frames; f];
             % pks=[pks; pks_raw(find(f==rangemin_raw))];

@@ -16,33 +16,46 @@
 
 close all
 clear results
-if 0
-    %% load geos from dataframe
-    if ispc
-        dataroot= '\\wehr-nas.uoregon.edu\Projects\PreyCapture\ZIActivation';
-        dataframefilename = 'geos_allmice_alltrials_wfames.csv';
-        outputrootdir= '\\wehr-nas.uoregon.edu\Projects\PreyCapture\ZIActivation\geo-trig-analysis-output';
-        [az, range, localframe, cricket_spd, mouse_spd, filename, num_geoframes, metadata] = geotrig_load_dataframe(dataroot, dataframefilename);
-        cd 'C:\Users\wehrlab\Desktop\test_tpm'
 
-    else
-        dataroot= '/Volumes/Projects/PreyCapture/ZIActivation';
-        dataframefilename = 'geos_allmice_alltrials_wfames.csv';
-        outputrootdir= '/Volumes/Projects/PreyCapture/ZIActivation/geo-trig-analysis-output';
-        [az, range, localframe, cricket_spd, mouse_spd, filename, num_geoframes, metadata] = geotrig_load_dataframe(dataroot, dataframefilename);
-        cd '/Users/wehr/Documents/Projects/Molly Shallow'
-    end
+%% load geos from dataframe
+dataframefilename='geos_allmice_alltrials_wfames.csv'
+datapath =    '/Volumes/Projects/PreyCapture/ZIActivation';
+[az, range, localframe, cricket_spd, mouse_spd, filename, num_geoframes, metadata] = geotrig_load_dataframe(datapath, dataframefilename);
 
-    cricket_present=get_cricket_present_frames(metadata, localframe, num_geoframes, filename);
-    [lightdark light dark] = get_lightdark(filename, localframe, num_geoframes, metadata);
-    [laseron] = get_laseron(filename, localframe, num_geoframes, metadata);
+% if 0
+%     %% load geos from dataframe
+%     if ispc
+%         dataroot= '\\wehr-nas.uoregon.edu\Projects\PreyCapture\ZIActivation';
+%         dataframefilename = 'geos_allmice_alltrials_wfames.csv';
+%         outputrootdir= '\\wehr-nas.uoregon.edu\Projects\PreyCapture\ZIActivation\geo-trig-analysis-output';
+%         [az, range, localframe, cricket_spd, mouse_spd, filename, num_geoframes, metadata] = geotrig_load_dataframe(dataroot, dataframefilename);
+%         cd 'C:\Users\wehrlab\Desktop\test_tpm'
+% 
+%     else
+%         dataroot= '/Volumes/Projects/PreyCapture/ZIActivation';
+%         dataframefilename = 'geos_allmice_alltrials_wfames.csv';
+%         outputrootdir= '/Volumes/Projects/PreyCapture/ZIActivation/geo-trig-analysis-output';
+%         [az, range, localframe, cricket_spd, mouse_spd, filename, num_geoframes, metadata] = geotrig_load_dataframe(dataroot, dataframefilename);
+%         cd '/Users/wehr/Documents/Projects/Molly Shallow'
+%     end
+% end
+
+%% get cricket_present, dark, light, laser
+if 1
+    % cricket_present=get_cricket_present_frames(metadata, localframe, num_geoframes, filename);
+    % [lightdark light dark] = get_lightdark(filename, localframe, num_geoframes, metadata);
+    % [laseron] = get_laseron(filename, localframe, num_geoframes, metadata);
     fps=200;
 
+    M = map_frames_to_metadata(metadata, filename);
+    cricket_present = get_cricket_present_frames(metadata, localframe, num_geoframes, filename, M);
+    [lightdark, light, dark] = get_lightdark(filename, localframe, num_geoframes, metadata, M);
+    laseron = get_laseron(filename, localframe, num_geoframes, metadata, M);
+    capture_frames = detect_capture(metadata, filename, M);
 end
 
+%% detect events
 if 1
-
-    %% detect events
     cricket_jump_event_frames=detect_cricketjump(cricket_spd, metadata, localframe, filename);
     rangemin_event_frames=detect_rangemin(range, metadata, localframe, filename);
     [contact, contact_gain_event_frames, contact_loss_event_frames]=detect_contact(range, cricket_present);
@@ -54,7 +67,6 @@ if 1
     [approach, approach_start_frames, approach_end_frames, approach_durs, first_approach_frames]=detect_approach(cricket_present, mouse_spd, az);
     failed_approach_event_frames=detect_failed_approach(approach_end_frames, range);
     intercept_event_frames=detect_intercepts(approach_end_frames, range);
-    capture_frames=detect_capture(metadata, filename);
 
 end
 

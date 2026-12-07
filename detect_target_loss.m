@@ -18,8 +18,8 @@ for f=1:num_geoframes-winsize-1
     if ~mod(f, 100000), fprintf(repmat('\b',1,nbytes)); nbytes =  fprintf('%.1f%%', 100*f/num_geoframes); end
 
     if contact(f)==1 & contact(f+1)==0 %filter by loss of contact
-        cricketdrop = metadata{contains(metadata.filename, filename{f}), 'cricketdrop'};
-        captureframe = metadata{contains(metadata.filename, filename{f}), 'captureframe'};
+        cricketdrop = metadata{contains(metadata.filename, string(filename(f))), 'cricketdrop'};
+        captureframe = metadata{contains(metadata.filename, string(filename(f))), 'captureframe'};
         if localframe(f)>cricketdrop & localframe(f)<captureframe         %exclude frames before cricket drop or after capture
             if median(range(f+1:f+1+winsize))>=target_loss_range_thresh ...
                     & nanmedian(az(f+1:f+1+winsize))>=target_loss_az_thresh
